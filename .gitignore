@@ -1,0 +1,9 @@
+vendor/
+runs/
+__pycache__/
+*.pyc
+*.st
+*.mp4
+*.pcm
+*.bin
+*.dll
