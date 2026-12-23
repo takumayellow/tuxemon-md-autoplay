@@ -19,18 +19,15 @@ import zlib
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 import emu
 import player
 import video
 from battle import DRAW, LOST, RAN, RESULT, WON
+from kit import BAD, BG, DIM, FG, GOOD, HOT, PANEL, SIZE, Writer, box, card, font, ink, put
 from play import MILES
 
-BG, PANEL, FG, DIM = (18, 20, 28), (50, 54, 66), (240, 240, 245), (150, 156, 170)
-HOT, GOOD, BAD = (255, 200, 60), (90, 210, 130), (235, 95, 95)
-SIZE = 1920, 1080
 GX, GW, GH = 1300, 1280, 896               # 右の欄の左端、ゲーム画面の大きさ（4 倍）
 CELLS, TW, TH = 12, 160, 112               # 小画面の数と大きさ（半分）
 EVERY = 2                                  # 小画面は何フレームごとに 1 枚か
@@ -58,22 +55,6 @@ PLACES = {
 def place(m):
     k = m.replace('spyder_', '')
     return PLACES.get(k, k)
-
-
-@functools.lru_cache(None)
-def font(n): return ImageFont.truetype('C:/Windows/Fonts/BIZ-UDGothicB.ttc', n)
-
-
-def to565(im):
-    a = np.asarray(im).astype(np.uint16)
-    return (a[..., 0] >> 3 << 11) | (a[..., 1] >> 2 << 5) | a[..., 2] >> 3
-
-
-def card(w, h, draw, bg=BG):
-    """PIL で描いた部品を、ゲーム画面と同じ形式（RGB565）で返す。"""
-    im = Image.new('RGB', (w, h), bg)
-    draw(ImageDraw.Draw(im))
-    return to565(im)
 
 
 def half(a):
@@ -224,39 +205,11 @@ def line(text, size, col, w, h, right=False):
     return card(w, h, lambda p: p.text((w if right else 0, 0), text, font=font(size), fill=col, anchor='ra' if right else 'la'))
 
 
-def put(a, im, x, y): a[y:y + im.shape[0], x:x + im.shape[1]] = im
-
-
-def ink(col): return to565(Image.new('RGB', (1, 1), col))[0, 0]
-
-
-def box(a, x, y, w, h, col, t=3):
-    c = ink(col)
-    a[y - t:y, x - t:x + w + t] = a[y + h:y + h + t, x - t:x + w + t] = c
-    a[y:y + h, x - t:x] = a[y:y + h, x + w:x + w + t] = c
-
-
 def verdict(t):
     if t['result'] == WON and t['move'][0] == 'ball': return '捕まえた', GOOD
     if t['result'] in VERDICT: return VERDICT[t['result']]
     a, b = t['hp']
     return f"自{a or '倒れた'} " + (f'敵{b}' if b else '敵を倒した'), DIM if b else GOOD
-
-
-class Writer:
-    def __init__(self, path, fps):
-        self.p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb565le', '-s', '%dx%d' % SIZE, '-r', repr(fps), '-i', '-',
-                                   '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-                                   '-c:v', 'h264_nvenc', '-preset', 'p5', '-cq', '23', '-g', '120', str(path)], stdin=subprocess.PIPE)
-        self.n = 0
-
-    def frame(self, a):
-        self.p.stdin.write(a)
-        self.n += 1
-
-    def close(self):
-        self.p.stdin.close()
-        if self.p.wait(): sys.exit('動画の書き出しに失敗')
 
 
 def draw(job, k):

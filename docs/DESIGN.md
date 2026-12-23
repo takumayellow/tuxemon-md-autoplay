@@ -68,6 +68,7 @@ LLM（Claude Code）は、プログラムを書くこと、詰まったときに
 - `emu.py` の `HIDDEN` が、その 8 か所をエミュレータの状態と一緒に保存・復元する。触れるのはエミュレータの
   内部の値だけで、ゲームの RAM には書き込まない。位置は下の表の版の DLL 専用。
   6 万フレームを 7・50・700 フレームごとに復元しながら進めて、続けて進めた場合との差は 120 点中 0 だった。
+  1 つのプロセスで 2 つ目の `Emu` を作ると、前の内部の値が残って再生がずれる。別々の再生は別のプロセスで行う。
 - `shadow.py` が出来事 1 つごとに RAM 64KB を照合し、**一致した地点だけを保存する**。ずれたら一致した所まで戻る。
 
 ### 攻略情報として使ったもの
@@ -101,7 +102,7 @@ PYTHONUTF8=1 python vendor/port/tools/generate_world.py --fast    # 地図と出
 PYTHONUTF8=1 python agent/play.py runs/run.st 400                 # 最初から
 PYTHONUTF8=1 python agent/play.py runs/run.st 400 runs/run.st     # 続きから
 PYTHONUTF8=1 python agent/tools/video.py runs/run.st runs/out.mp4      # 録画
-PYTHONUTF8=1 python agent/tools/show.py runs/run.st runs/record runs/show.mp4  # 裏で試した手を重ねた録画。Windows の BIZ UD フォントと NVIDIA の GPU が要る
+PYTHONUTF8=1 python agent/tools/show.py runs/run.st runs/record runs/show.mp4  # 裏で試した手を重ねた録画。Windows の BIZ UD フォントと NVIDIA の GPU が要る（文字・図・符号化は kit.py）
 PYTHONUTF8=1 python agent/tools/verify.py runs/run.st                  # 再生の検証
 ```
 
