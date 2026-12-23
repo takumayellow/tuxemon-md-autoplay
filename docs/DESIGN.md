@@ -101,6 +101,7 @@ PYTHONUTF8=1 python vendor/port/tools/generate_world.py --fast    # 地図と出
 PYTHONUTF8=1 python agent/play.py runs/run.st 400                 # 最初から
 PYTHONUTF8=1 python agent/play.py runs/run.st 400 runs/run.st     # 続きから
 PYTHONUTF8=1 python agent/tools/video.py runs/run.st runs/out.mp4      # 録画
+PYTHONUTF8=1 python agent/tools/show.py runs/run.st runs/record runs/show.mp4  # 裏で試した手を重ねた録画。Windows の BIZ UD フォントと NVIDIA の GPU が要る
 PYTHONUTF8=1 python agent/tools/verify.py runs/run.st                  # 再生の検証
 ```
 
